@@ -1,0 +1,33 @@
+Your honor. Synthex is an AI-powered compliance automation platform built exclusively for mid-market healthcare organizations (10-500 employees).
+
+The problem:
+Mid-market providers spend $180K-$350K annually on compliance — mostly manual documentation, policy updates, and audit prep. Existing solutions are either enterprise-grade (ComplyAssistant at $48K+/year, too complex) or manual (error-prone, auditor red flags). The average clinic spends 47 hours/month on HIPAA paperwork alone.
+
+The solution:
+Synthex uses four specialized AI agents trained exclusively on regulatory text: (1) Policy Engine — auto-generates and version-controls compliance policies, (2) Gap Analyzer — maps documentation to 1,200+ HIPAA controls, (3) Audit Prep — one-click audit-ready export, (4) Reg Tracker — monitors 47+ federal/state sources daily with impact assessments.
+
+The moat:
+Our models are fine-tuned on 140K+ regulatory documents and 12K+ real audit findings licensed from compliance partners. We maintain a custom knowledge graph mapping every requirement to specific controls. Generic LLMs hallucinate compliance requirements; Synthex cites exact regulation numbers. This data cannot be replicated without years of regulatory audit access.
+
+Market:
+TAM: $4.7B. SAM: $890M (mid-market). Pilot commitments from 3 clinic networks (42 locations) at $1,500/mo for 6 months. Target: 2% SAM share by year 3 ($18M ARR).
+
+Competition:
+ComplyAssistant/MedTrainer — $36K-$48K+/year, need dedicated IT staff, overkill for mid-market. Manual/spreadsheets — what 78% of mid-market does today, failing audits. Generic AI — hallucinates citations, creates liability. Synthex is mid-market native: $2K-$5K/month, deployable in under 4 hours.
+
+Counterarguments addressed:
+- "Regulatory risk?" Every output cites exact regulations + human-in-loop approval. Quarterly audits by Henderson Compliance LLP (former OCR auditors).
+- "Why not enterprise?" Enterprise suites require dedicated IT and cost 10x more. Mid-market clinics have 1-2 person admin teams.
+- "Data privacy?" SOC 2 Type II certified. HIPAA compliant by design. Data stays in customer region. Never trained on customer data.
+- "Regulations change?" Our Reg Tracker monitors 47+ sources daily and auto-updates policy templates with impact assessments.
+
+Financials (conservative):
+Year 1: 12 customers, $432K ARR, 74% gross margin, $280K burn.
+Year 2: 48 customers, $2.1M ARR, 78% gross margin.
+Year 3: 142 customers, $6.8M ARR, 82% gross margin. Breakeven at month 28.
+
+Team: Founder — 8 years healthcare compliance + ML engineering. CTO — ex-AWS AI, 12 issued NLP patents. Advisory board: ex-OCR auditor + HIPAA litigation partner.
+
+The court is invited to scrutinize every claim. Each projection assumes conservative metrics — 12-month enterprise sales cycles, 15% monthly churn. The defensibility rests on domain-specific training data no competitor can replicate without years of regulatory access.
+
+Your honor.

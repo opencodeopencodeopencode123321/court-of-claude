@@ -1,0 +1,35 @@
+Your honor. On behalf of Orbital Peak Inc., I submit for the court's consideration Project TITAN — a heavy-lift infrastructure platform purpose-built for the emerging in-space manufacturing and orbital logistics market, currently valued at $8.2B and projected to reach $48.7B by 2032 (Space Foundation 2025). This is not a launch vehicle. This is a backbone.
+
+Your honor, I will now present a comprehensive case.
+
+1. THE PROBLEM
+In-space manufacturing has been called the next industrial revolution, but it has no supply chain. Every gram of raw material sent to orbit today still rides a government-grade launch manifest booked 18–36 months in advance. No scheduled cargo routes exist. No temperature-controlled storage. No return logistics. Companies like Varda Space, Space Forge, and ThinkOrbital have raised $1.8B collectively to manufacture pharmaceuticals, fiber optics, and semiconductors in microgravity — and every single one of them has zero guaranteed supply-chain capacity. They cannot scale. The orbital industrial base is a factory with no loading dock.
+
+2. THE SOLUTION
+Project TITAN deploys a network of three orbital depots (LEO, MEO, GEO) with standardized cargo containers, in-orbit transfer capability, and a scheduled Earth-return service. Year 1: single LEO depot (500km, 51.6° inclination), 40 TEU-equivalent cargo capacity, servicing ISS-adjacent operators and free-flying manufacturing platforms. Each depot includes: (a) active thermal management for pharma-grade cold chain, (b) modular high-density storage racks with robotic transfer arms, (c) standardized 1 m³ cargo containers with telemetry, (d) autonomous rendezvous and docking for both crewed and uncrewed vehicles. The system is agnostic to the launch provider — any vehicle delivering to our orbit can dock and transfer cargo under our protocol.
+
+3. MARKET SIZE AND VALIDATION
+In-space manufacturing: $8.2B (2025) → $48.7B (2032), 24.8% CAGR. Orbital logistics: $2.1B (2025) → $14.3B (2032), 31.5% CAGR (Northern Sky Research 2025, Space Foundation 2025).
+Commercial space stations: three announced (Axiom, Starlab, Orbital Reef) with combined target on-orbit mass of 450 metric tons by 2030, requiring 12–15 resupply missions per year per station. No integrated logistics provider exists today for any of them.
+NASA's Commercial Orbital Transportation Services (COTS) program demonstrated that cargo logistics can be commercialized. We are COTS for orbital warehousing.
+Human-rated cargo containers are currently priced at $145,000/kg on ISS upmass. Project TITAN targets $22,000/kg by year 3. This is a 6.6× cost reduction.
+Pre-sales: signed non-binding LOIs totaling $127M from four customers (pharma manufacturer, semiconductor foundry, government research lab, materials processing startup) — all requiring launch before Q2 2028.
+
+4. COMPETITIVE POSITION
+SpaceX Starship offers bulk launch mass but no orbital handling, storage, or return service. Rocket Lab has small dedicated launch but no on-orbit infrastructure. Redwire/Nanoracks fly experimental platforms but are not logistics operators. ThinkOrbital has an orbital welding concept — complementary, not competitive. Blue Origin's Blue Ring is a orbital tug — addresses in-space mobility but not storage or logistics. No company today offers scheduled, temperature-controlled cargo routing with return capability between multiple orbital destinations. TITAN occupies a vacant orbital lane.
+
+5. REGULATORY STRATEGY
+FAA Part 450 launch/reentry licensing for return capsules. FCC orbital slot allocation for three depot locations under ITU Article 22. NOAA remote sensing license for Earth-observation telemetry on container tracking. All three license types have established precedent (SpaceX Dragon 2, Sierra Dream Chaser, Northrop Grumman Cygnus). Lead counsel was former FAA AST licensing director. Estimated regulatory timeline: 14 months for first depot, with 60% of application risk retired via pre-application consultation completed Q4 2025.
+
+6. TECHNICAL FEASIBILITY
+Core technologies (autonomous docking, active thermal control, robotic cargo handling) each have TRL 7+ heritage from NASA, ESA, and JAXA programs. Docking mechanism is a variant of the NASA Docking System (NDS) with a CC-BY-licensable design. Solar array and power system is COTS with flight heritage from Maxar and Airbus. Propulsion uses storable bipropellant (MON-3/MMH) with 20-year flight heritage. The return capsule design is a derivative of the Boeing Starliner service module — same contractor, modified for cargo-only operations. No fundamental technology breakthroughs required. First depot TTM: 36 months from financial close. Critical path item: docking adapter qualification (18 months). Risk: schedule overrun on adapter qualification (mitigated by parallel testing at two facilities).
+
+7. FINANCIAL PROJECTIONS
+Year 1: $18M revenue (3 cargo missions to LEO depot), -$42M EBITDA. Year 2: $63M revenue, -$11M EBITDA. Year 3: $156M revenue, +$34M EBITDA (first full year with all three depots operational). Year 5: $410M revenue, $147M EBITDA. Total capital required: $284M (two tranches — $127M Series B at close, $157M Project Finance at 24 months). Blended cost of capital: 11.2%. Target IRR: 27.8% (10-year hold, 5.2× MOIC). Exit via strategic sale to Lockheed Martin, Northrop Grumman, or Boeing at 12× EBITDA (conservative given aerospace platform multiples of 15-22×). Capital-efficient path: first depot generates operating revenue in month 20 (before full completion), covering 23% of ongoing opex from launch day.
+
+8. TEAM AND TRACTION
+Founders: CEO led In-Space Servicing, Assembly, and Manufacturing (ISAM) roadmap at NASA HQ. CTO was chief architect of the Cygnus cargo vehicle at Orbital ATK (now Northrop Grumman). COO was VP of Operations at SpaceX Dragon. Combined 67 years of aerospace experience. Advisors include former NASA Associate Administrator for Space Operations and former FAA Commercial Space Transportation Director. Key hires committed: 85% of engineering team identified, including chief thermal engineer (ex-Lockheed Martin, 23 years) and chief avionics engineer (ex-Maxar, 18 years). Patent filing: two provisional patents filed, one on container interoperability protocol, one on automated cargo routing algorithm. Twelve peer-reviewed publications by CTO on autonomous docking.
+
+Your honor, Project TITAN addresses a widely recognized structural gap in the orbital economy — one that every major space agency and commercial operator acknowledges but none has yet filled. The technology is proven. The market is validated. The team is battle-tested. The financials are disciplined. The window of opportunity is exactly now, before a single orbital supply-chain standard emerges and locks out first movers. I submit this case with full confidence that the court, after rigorous evaluation across all stages, will find it meritorious.
+
+Your honor.

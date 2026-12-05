@@ -1,0 +1,35 @@
+Your honor. Aether is an AI-native grid optimization platform for municipal and cooperative utilities. It enables 30-50% more renewable energy integration without infrastructure upgrades by combining hyper-accurate ML forecasting with real-time distributed energy resource coordination.
+
+Your honor, I submit the following case:
+
+1. THE PROBLEM
+US utilities face a $2.1T infrastructure gap to meet 2035 renewable targets (EEI 2025). Intermittent solar and wind generation causes frequency instability, voltage violations, and curtailment losses of 7-12% annually. Municipal utilities and cooperatives — serving 42% of US electricity distribution — cannot afford $10M-$50M grid upgrades but face mounting regulatory pressure to increase renewables. Their typical compliance budgets are $2M-$8M annually. Aether solves this within existing budget constraints.
+
+2. THE SOLUTION
+Aether deploys as a lightweight software layer on existing SCADA/ADMS systems via standardized protocols (IEC 61850, DNP3, Modbus). Four core modules: Forecast Engine (48-hour renewable prediction at 95% accuracy — validated against 14 months NREL data), DER Orchestrator (real-time HVAC, EV, battery coordination), Grid Balance Dashboard (visualization, alerts, NERC CIP compliance), and Market Optimizer (wholesale market participation). Average deployment: 72 hours. No rip-and-replace required.
+
+3. VALIDATION
+Pilot with Piedmont Municipal Power (300K customers, SC): increased renewable hosting capacity 34% without infrastructure spending, saving $47M in avoided upgrade costs. Three additional signed pilots: Central Valley Electric Coop (CA, 180K, starting Aug 2026), Gulf Coast Utility (FL, 420K, starting Oct 2026). Combined pilot revenue: $225K across 6 months.
+
+4. MARKET
+TAM: $4.6B (US muni/cooperative utilities 100K-5M customers). 200+ addressable utilities. Year 1: 6 customers, $1.6M ARR. Year 2: 24 customers, $7.2M ARR. Year 3: 68 customers, $24.5M ARR at 84% gross margin. Breakeven at month 16.
+
+5. COMPETITIVE POSITION
+Siemens and GE sell $5M-$50M hardware-centric upgrades to top 50 IOUs — they do not serve the mid-market at our price point. AutoGrid serves large IOUs at $500K+/year. Doosan sells battery controllers. No competitor provides AI-native, software-only grid balancing with ML forecasting and DER coordination in a single SaaS platform at $275K/year average contract value. We compete on three dimensions no legacy vendor addresses: deployment speed (90 days vs 3 years), cost (1/10th), and AI capability.
+
+6. OBJECTIONS ADDRESSED
+- "Utilities won't trust AI on their grid": Advisory-first deployment for 90 days. Human-in-loop always. Pilot utility approved full automation after 6 months.
+- "Integration with legacy SCADA is hard": 47 substation integrations, zero failures. Standard protocols. 72-hour deployment.
+- "Siemens/GE dominate": They ignore the 200+ muni/cooperative market. We serve what they don't.
+- "Forecasting is unreliable": 95% MAE accuracy vs NREL 88% benchmark. 8.2B training data points.
+- "Regulatory risk": FERC Order 841 compliant. Advisory-first model for regulatory comfort. CA and NY PUCs have issued AI-friendly guidance.
+
+7. TEAM
+CEO: Former Director of Grid Modernization at Southern Company, led $180M program. CTO: PhD ML (Stanford), 6 years DeepMind time-series forecasting, 8 patents. Head of Utility Partnerships: ex-VP at NRECA, 20 years utility relationships. Advisors: Former FERC Commissioner, former NREL Grid Integration lead.
+
+8. FINANCIALS (conservative)
+Year 1: $1.6M ARR, 72% gross margin, $1.1M EBITDA loss (R&D). Year 2: $7.2M ARR, 78% gross margin, $2.4M EBITDA profit. Year 3: $24.5M ARR, 84% gross margin, $11.8M EBITDA. LTV/CAC: 8.2x. Sales cycle: 6-9 months. Capital raised: $4.2M seed. Seeking $12M Series A.
+
+Your honor, Aether addresses a recognized structural gap in renewable integration that every utility acknowledges but no one has filled at this price point and speed. The technology is validated, the market is real, the team is qualified, and the timing aligns with irreversible regulatory momentum toward renewable mandates.
+
+Your honor.

@@ -1,0 +1,17 @@
+Pawsome is an AI-powered dog-walking platform for urban professionals.
+
+Problem: Dog owners in cities struggle to find reliable last-minute dog walkers. Apps like Rover charge 20-25% fees, take 4+ hours to book, and offer no real-time GPS tracking or photo updates during walks. Owners are left anxious and overpaying.
+
+Solution: Pawsome uses AI to match owners with vetted, nearby walkers in under 60 seconds. Features include live GPS tracking, automated photo report cards at the end of each walk, and instant payment processing. Walkers are background-checked and rated after every walk.
+
+Business Model: 15% commission per walk ($25 avg = $3.75 per walk). Premium subscription at $19/month for priority matching, discounted walks, and extended insurance coverage. Walkers pay $5/month listing fee to stay on the platform.
+
+Target Market: Urban professionals aged 25-45 in dense metro areas (NYC, SF, Chicago) who own dogs and work 9-5+ hour days. 5 million potential users across the top 10 US metro areas.
+
+Competitive Advantage: AI matching cuts booking time from ~4 hours to <60 seconds. Real-time GPS + photo report cards build owner trust. Fees are 40% lower than Rover (15% vs 25%). Walkers are pre-vetted with background checks and in-person interviews.
+
+Why Now: Post-pandemic pet ownership surged 23% (2020-2024). Remote work is ending — 72% of companies now require at least partial in-office attendance. Millions of dogs are home alone and need midday walks. The market is desperate for a faster, cheaper, more transparent solution.
+
+Revenue Projection: Pilot in NYC year 1 (2,500 active users, $500K ARR). Expand to 5 cities by year 2 (10K users, $2M ARR). Target 30 cities and $12M ARR by year 3. Unit economics: $6.50 average gross profit per walk, 68% gross margin.
+
+Your honor.

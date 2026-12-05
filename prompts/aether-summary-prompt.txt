@@ -1,0 +1,13 @@
+I'm working on something called Aether. It's an AI-powered grid optimization platform for utility companies that helps them integrate intermittent renewable energy sources (solar, wind) into existing power grids without requiring expensive infrastructure upgrades.
+
+The problem is that utilities are struggling with renewable integration. When solar farms and wind turbines feed into the grid, the fluctuations cause instability. Currently, utilities either limit renewable input (wasting clean energy) or spend billions on battery storage and grid upgrades.
+
+Aether uses machine learning to predict renewable output 48 hours in advance at 95% accuracy, then automatically balances grid loads by coordinating distributed energy resources (like commercial building HVAC systems, EV charging stations, and industrial battery storage) in real-time. Think of it as a smart traffic controller for electricity.
+
+We already have a pilot with a mid-sized utility covering 300K customers. In the pilot, we increased their renewable hosting capacity by 34% without any infrastructure spending. That saved them roughly $47M in avoided upgrade costs.
+
+The business model is SaaS: $15K/month per 100K customers served. Target market is the 200+ US municipal utilities and cooperatives that serve 1M-5M customers each. TAM is roughly $1.8B in the US alone.
+
+Competition is mostly hardware-based (Siemens, GE) selling $10M+ SCADA upgrades, or consulting firms doing manual studies. Nobody is doing AI-native, real-time grid balancing at this price point.
+
+What do you think?

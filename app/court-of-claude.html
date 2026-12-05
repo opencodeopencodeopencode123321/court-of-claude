@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Court of Claude</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0a0e1a;
+    --ink-soft: #1a2035;
+    --gold: #c9a84c;
+    --gold-bright: #f0cc6e;
+    --gold-dim: rgba(201,168,76,0.3);
+    --gold-faint: rgba(201,168,76,0.08);
+    --surface: #0d1220;
+    --surface-2: #111828;
+    --surface-3: #16202e;
+    --text: #e8e0d0;
+    --text-dim: rgba(232,224,208,0.5);
+    --text-faint: rgba(232,224,208,0.25);
+    --rust: #cd7f5f;
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+    --green: #1a6b4a;
+    --green-bright: #27ae60;
+    --border: rgba(201,168,76,0.15);
+    --border-soft: rgba(201,168,76,0.08);
+    --font-pixel: 'Press Start 2P', monospace;
+  }
+
+  html, body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    width: 100%; height: 100vh;
+    display: flex; flex-direction: column;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #root::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 10; opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: all; }
+
+  /* ── WELCOME SCREEN ── */
+  #welcome { background: var(--ink); gap: 0; padding: 2rem 1.5rem; overflow-y: auto; justify-content: center; }
+
+  .welcome-mascot {
+    width: 80px; height: auto;
+    image-rendering: pixelated;
+    margin-bottom: 1rem;
+    animation: idleBob 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+  }
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .welcome-eyebrow {
+    font-size: 0.55rem; letter-spacing: 0.35em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .welcome-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1rem, 3.5vw, 1.6rem);
+    color: var(--text);
+    line-height: 1.5;
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .welcome-title em { font-style: normal; color: var(--gold); }
+
+  .welcome-rule {
+    width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 1rem auto 1.25rem;
+  }
+
+  /* ── MODE CARDS ── */
+  .mode-cards {
+    display: flex; flex-direction: column; gap: 0.6rem;
+    width: 100%; max-width: 400px; margin-bottom: 1.5rem;
+  }
+  .mode-card {
+    display: block; width: 100%;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 1rem 1.25rem; cursor: pointer;
+    text-align: left; font-family: 'DM Mono', monospace;
+    transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  .mode-card:hover { border-color: var(--gold-dim); background: var(--surface-3); }
+  .mode-card:active { transform: scale(0.98); }
+  .mode-card-title {
+    font-family: var(--font-pixel);
+    font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .mode-card-desc {
+    font-size: 0.6rem; letter-spacing: 0.08em;
+    color: var(--text-faint); line-height: 1.6;
+  }
+  .mode-card-tags {
+    display: flex; gap: 0.35rem; margin-top: 0.4rem; flex-wrap: wrap;
+  }
+  .mode-card-tag {
+    font-size: 0.5rem; letter-spacing: 0.1em;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--border-soft);
+    color: var(--text-faint);
+  }
+
+  .mode-card.accent-crimson { border-left: 2px solid var(--red); }
+  .mode-card.accent-crimson .mode-card-title { color: var(--red-bright); }
+  .mode-card.accent-teal { border-left: 2px solid #2ecc71; }
+  .mode-card.accent-teal .mode-card-title { color: #2ecc71; }
+  .mode-card.accent-whitegold {
+    border-left: 2px solid var(--gold);
+    background: linear-gradient(135deg, var(--surface-2), rgba(201,168,76,0.06));
+    box-shadow: 0 0 20px rgba(201,168,76,0.12);
+  }
+  .mode-card.accent-whitegold .mode-card-title { color: var(--text); text-shadow: 0 0 8px rgba(232,224,208,0.3); }
+
+  .welcome-version {
+    position: relative; bottom: auto; margin-top: auto;
+    font-size: 0.5rem; letter-spacing: 0.2em;
+    color: var(--text-faint); padding-top: 0.75rem;
+  }
+
+  /* ── CHAT SCREEN ── */
+  #chat {
+    display: flex; flex-direction: column;
+    align-items: stretch; justify-content: flex-start;
+    padding: 0;
+  }
+  .chat-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--ink); flex-shrink: 0;
+    position: relative; z-index: 20;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+  .topbar-name {
+    font-family: var(--font-pixel);
+    font-size: 0.58rem; line-height: 1.4;
+    color: var(--gold);
+  }
+  .settings-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-faint);
+    width: 30px; height: 30px; cursor: pointer; font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .settings-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .settings-btn.has-keys { border-color: var(--gold-dim); color: var(--gold-dim); }
+  .topbar-status { font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-faint); }
+  .topbar-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold-dim); display: inline-block;
+    margin-right: 6px; animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+    scrollbar-width: thin; scrollbar-color: var(--gold-dim) transparent;
+  }
+  .msg {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    max-width: 85%;
+    animation: msgIn 0.4s ease forwards; opacity: 0; transform: translateY(8px);
+  }
+  @keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+  .msg.warden { align-self: flex-start; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border: 1px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; letter-spacing: 0.05em;
+    color: var(--gold); background: var(--surface); margin-top: 2px;
+  }
+  .msg-body {
+    background: var(--surface-2); border: 1px solid var(--border-soft);
+    padding: 0.85rem 1rem; font-size: 0.78rem; line-height: 1.75;
+    color: var(--text); max-width: 100%; white-space: pre-wrap;
+  }
+  .msg.user .msg-body { background: var(--surface-3); border-color: var(--gold-dim); color: var(--gold-bright); }
+  .msg-label {
+    font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-faint);
+    margin-bottom: 0.4rem; text-transform: uppercase;
+  }
+
+  .thinking-row {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    align-self: flex-start; animation: msgIn 0.4s ease forwards; opacity: 0;
+  }
+  .thinking-body { background: var(--surface-2); border: 1px solid var(--border-soft); padding: 0.85rem 1rem; min-width: 220px; }
+  .thinking-label { font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-faint); margin-bottom: 0.6rem; text-transform: uppercase; }
+  .thinking-step {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.3rem;
+    animation: stepIn 0.3s ease forwards; opacity: 0;
+  }
+  @keyframes stepIn { to { opacity: 1; } }
+  .thinking-step.done { color: var(--gold); }
+  .thinking-step.done .step-icon::before { content: '✓'; color: var(--gold); }
+  .thinking-step.active { color: var(--text); }
+  .thinking-step.active .step-icon::before { content: '›'; color: var(--gold-bright); animation: stepBlink 0.7s step-end infinite; }
+  @keyframes stepBlink { 50% { opacity: 0; } }
+  .thinking-step .step-icon { width: 14px; font-size: 0.65rem; }
+  .thinking-step .step-icon::before { content: '·'; color: var(--text-faint); }
+
+  .chat-input-area {
+    padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--border-soft);
+    background: var(--ink); flex-shrink: 0; position: relative; z-index: 20;
+  }
+  .input-hint { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--text-faint); margin-bottom: 0.6rem; }
+  .input-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+  .input-wrap { flex: 1; position: relative; }
+  .chat-textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: 0.78rem; line-height: 1.6; padding: 0.75rem 1rem;
+    resize: none; height: 56px; max-height: 120px; outline: none; transition: border-color 0.2s;
+  }
+  .chat-textarea:focus { border-color: var(--gold); }
+  .chat-textarea::placeholder { color: var(--text-faint); }
+  .chat-textarea:disabled { opacity: 0.3; cursor: not-allowed; }
+  .attach-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+    width: 42px; height: 56px; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .attach-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .attach-btn.has-file { border-color: var(--gold); color: var(--gold); background: var(--gold-faint); }
+  .send-btn {
+    background: var(--gold-faint); border: 1px solid var(--gold); color: var(--gold);
+    width: 42px; height: 56px; cursor: pointer; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .send-btn:hover { background: var(--gold); color: var(--ink); }
+  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .attach-label {
+    font-size: 0.55rem; letter-spacing: 0.1em; color: var(--gold); margin-top: 0.35rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+  }
+
+  /* ── SETTINGS MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2rem; width: 90%; max-width: 480px;
+    position: relative; z-index: 101;
+  }
+  .modal-title {
+    font-family: var(--font-pixel);
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .modal-desc {
+    font-size: 0.65rem; color: var(--text-dim); line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .modal-field { margin-bottom: 1rem; }
+  .modal-field label {
+    display: block; font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--text-dim); margin-bottom: 0.3rem; text-transform: uppercase;
+  }
+  .modal-field input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; padding: 0.6rem 0.75rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .modal-field input:focus { border-color: var(--gold); }
+  .modal-field input::placeholder { color: var(--text-faint); font-size: 0.65rem; }
+  .modal-field .key-status { font-size: 0.55rem; color: var(--text-faint); margin-top: 0.2rem; }
+  .modal-field .key-status.present { color: var(--green-bright); }
+  .modal-actions {
+    display: flex; gap: 0.75rem; margin-top: 1.5rem;
+  }
+  .modal-btn {
+    flex: 1; padding: 0.7rem; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em;
+    text-align: center; transition: all 0.2s;
+  }
+  .modal-btn.primary {
+    background: var(--gold-faint); border: 1px solid var(--gold); color: var(--gold);
+  }
+  .modal-btn.primary:hover { background: var(--gold); color: var(--ink); }
+  .modal-btn.secondary {
+    background: transparent; border: 1px solid var(--border); color: var(--text-faint);
+  }
+  .modal-btn.secondary:hover { border-color: var(--text-dim); color: var(--text-dim); }
+
+  /* ── VERDICT SCREEN ── */
+  #verdict { background: var(--ink); gap: 0; overflow-y: auto; align-items: stretch; justify-content: flex-start; padding: 0; }
+
+  .verdict-top {
+    flex-shrink: 0; padding: 2.5rem 2rem 2rem;
+    display: flex; flex-direction: column; align-items: center;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .verdict-badge {
+    font-family: var(--font-pixel);
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+    animation: badgeIn 0.5s ease both;
+  }
+  @keyframes badgeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .verdict-badge.denied { color: var(--red-bright); text-shadow: 0 0 18px rgba(231,76,60,0.5); }
+  .verdict-badge.passed { color: var(--green-bright); text-shadow: 0 0 18px rgba(39,174,96,0.5); }
+  .verdict-badge.supreme { color: var(--text); text-shadow: 0 0 20px rgba(232,224,208,0.5); }
+  .scene-img.supreme { filter: drop-shadow(0 0 18px rgba(201,168,76,0.5)); }
+
+  .scene-stage {
+    position: relative; width: 200px;
+    display: flex; align-items: flex-end; justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .scene-img { width: 168px; height: auto; image-rendering: pixelated; }
+  .scene-img.denied {
+    animation: execSlam 0.45s cubic-bezier(0.6,0,0.9,0.3) 0.3s both,
+               execShake 0.4s ease 0.78s both;
+    filter: drop-shadow(0 0 10px rgba(231,76,60,0.45));
+  }
+  .scene-img.passed {
+    animation: passRise 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+    filter: drop-shadow(0 0 14px rgba(39,174,96,0.55));
+  }
+  @keyframes execSlam { 0% { transform: translateY(-7px); } 70% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+  @keyframes execShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+  }
+  @keyframes passRise { from { transform: translateY(16px) scale(0.9); opacity: 0.4; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+  .pass-sparkles {
+    position: absolute; top: -6px; left: 0; right: 0;
+    text-align: center; font-size: 1rem; color: var(--green-bright);
+    display: none; letter-spacing: 0.5em;
+    animation: sparkle 0.8s ease 0.6s both;
+  }
+  @keyframes sparkle { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+
+  .verdict-byline {
+    font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text-dim);
+    text-align: center; max-width: 440px; line-height: 1.8;
+  }
+
+  .provider-tag {
+    font-size: 0.55rem; letter-spacing: 0.15em; color: var(--text-faint);
+    margin-top: 0.75rem; text-align: center;
+  }
+  .provider-tag b { color: var(--gold-dim); }
+
+  .report-section { padding: 1.5rem 2rem; flex: 1; }
+  .report-header { font-size: 0.6rem; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 1.25rem; text-transform: uppercase; }
+  .report-meta { font-size: 0.65rem; line-height: 1.8; color: var(--text-dim); margin-bottom: 1.5rem; }
+  .report-meta b { color: var(--text); font-weight: 500; }
+
+  .stage-card { border: 1px solid var(--border-soft); margin-bottom: 0.75rem; overflow: hidden; }
+  .stage-card.sealed .stage-card-header { opacity: 0.5; }
+  .stage-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 0.9rem; background: var(--surface-2); cursor: pointer; transition: background 0.2s;
+  }
+  .stage-card-header:hover { background: var(--surface-3); }
+  .stage-card-left { display: flex; align-items: center; gap: 0.75rem; }
+  .stage-num-badge { font-size: 0.55rem; color: var(--text-faint); letter-spacing: 0.1em; width: 16px; }
+  .stage-card-name { font-size: 0.7rem; letter-spacing: 0.12em; color: var(--text); }
+  .stage-card-right { display: flex; align-items: center; gap: 0.75rem; }
+  .stage-score { font-size: 0.7rem; font-weight: 500; }
+  .stage-score.pass { color: var(--green-bright); }
+  .stage-score.fail { color: var(--red-bright); }
+  .stage-verdict-pill { font-size: 0.55rem; letter-spacing: 0.12em; padding: 0.2rem 0.5rem; border: 1px solid; }
+  .stage-verdict-pill.pass { border-color: var(--green-bright); color: var(--green-bright); }
+  .stage-verdict-pill.fail { border-color: var(--red-bright); color: var(--red-bright); }
+  .stage-verdict-pill.sealed { border-color: var(--text-faint); color: var(--text-faint); }
+  .stage-chevron { font-size: 0.6rem; color: var(--text-faint); transition: transform 0.2s; }
+  .stage-card.open .stage-chevron { transform: rotate(180deg); }
+
+  .stage-card-body { display: none; padding: 0.9rem 0.9rem 0.9rem 2.75rem; border-top: 1px solid var(--border-soft); background: var(--surface); }
+  .stage-card.open .stage-card-body { display: block; }
+  .stage-voice-label { font-size: 0.55rem; letter-spacing: 0.2em; color: var(--gold-dim); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .stage-reasoning { font-size: 0.75rem; line-height: 1.8; color: var(--text-dim); }
+  .stage-reasoning.sealed-text { color: var(--text-faint); font-style: italic; }
+  .stage-thinking-trail { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-soft); }
+  .trail-label { font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-faint); margin-bottom: 0.4rem; }
+  .trail-step { font-size: 0.68rem; color: var(--text-faint); line-height: 1.7; padding-left: 0.75rem; border-left: 1px solid var(--border-soft); margin-bottom: 0.3rem; }
+
+  .final-verdict-row { margin: 1.5rem 0 0.5rem; padding: 1rem; border: 1px solid; display: flex; align-items: center; justify-content: space-between; }
+  .final-verdict-row.denied { border-color: var(--red-bright); background: rgba(192,57,43,0.06); }
+  .final-verdict-row.passed { border-color: var(--green-bright); background: rgba(39,174,96,0.06); }
+  .fv-label { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim); }
+  .fv-value { font-family: var(--font-pixel); font-size: 0.95rem; letter-spacing: 0.05em; }
+  .fv-value.denied { color: var(--red-bright); }
+  .fv-value.passed { color: var(--green-bright); }
+
+  .download-btn {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--gold-faint); border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em;
+    padding: 0.7rem 1.25rem; cursor: pointer; margin: 1.25rem 0 1rem;
+    transition: all 0.2s; width: 100%; justify-content: center;
+  }
+  .download-btn:hover { background: var(--gold); color: var(--ink); }
+  .new-session-btn {
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--border); color: var(--text-faint);
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em;
+    padding: 0.6rem 1rem; cursor: pointer; margin-bottom: 1.25rem; width: 100%; transition: all 0.2s;
+  }
+  .new-session-btn:hover { border-color: var(--gold-dim); color: var(--text-dim); }
+  .report-footer { text-align: center; font-size: 0.55rem; letter-spacing: 0.2em; color: var(--text-faint); padding-bottom: 2rem; }
+  .report-footer b { color: var(--gold-dim); }
+
+  .flash-overlay { position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0; }
+  .flash-overlay.red { background: var(--red); animation: flashFade 0.6s ease forwards; }
+  .flash-overlay.green { background: var(--green); animation: flashFade 0.6s ease forwards; }
+  @keyframes flashFade { 0% { opacity: 0.4; } 100% { opacity: 0; } }
+
+  /* ── PROVIDER PILLS ── */
+  .provider-pills {
+    display: flex; gap: 0.35rem; margin-top: 0.35rem;
+  }
+  .provider-pill {
+    font-size: 0.5rem; letter-spacing: 0.1em;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border);
+    color: var(--text-faint);
+    background: var(--surface);
+  }
+  .provider-pill.active {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+  .provider-pill.using {
+    border-color: var(--green-bright);
+    color: var(--green-bright);
+    animation: pillPulse 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes pillPulse { from { opacity: 0.6; } to { opacity: 1; } }
+  .provider-pill.failed {
+    border-color: var(--red-bright);
+    color: var(--red-bright);
+  }
+
+  /* ── THINKING PROVIDER BAR ── */
+  .thinking-provider {
+    font-size: 0.55rem; letter-spacing: 0.15em;
+    color: var(--gold-dim); margin-top: 0.5rem; padding-top: 0.5rem;
+    border-top: 1px solid var(--border-soft); text-align: center;
+  }
+  .thinking-provider.failed { color: var(--red-bright); }
+  .thinking-provider.success { color: var(--green-bright); }
+
+  /* ── VERDICT ACTIONS ── */
+  .verdict-actions {
+    display: flex; gap: 0.5rem; margin: 1.25rem 0 1rem;
+  }
+  .verdict-actions button {
+    flex: 1; padding: 0.7rem; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em;
+    text-align: center; transition: all 0.2s;
+    background: transparent; border: 1px solid var(--border); color: var(--text-faint);
+  }
+  .verdict-actions button:hover { border-color: var(--gold-dim); color: var(--text-dim); }
+  .verdict-actions .primary-action {
+    background: var(--gold-faint); border-color: var(--gold); color: var(--gold);
+  }
+  .verdict-actions .primary-action:hover { background: var(--gold); color: var(--ink); }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+  #file-input { display: none; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="flash-overlay" id="flash"></div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="welcome">
+    <img class="welcome-mascot" src="data:image/png;base64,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" alt="Claude">
+    <div class="welcome-eyebrow">the.agi.guide</div>
+    <h1 class="welcome-title">Court of<br><em>Claude</em></h1>
+    <div class="welcome-rule"></div>
+    <div class="mode-cards">
+      <div class="mode-card accent-whitegold" onclick="startCourt('ultimate')">
+        <div class="mode-card-title">👑 THE ULTIMATE TRIAL</div>
+        <div class="mode-card-desc">Twenty-layer supreme court examination. Every role — from Clerk to Executioner — picks apart your proposal. PDF &amp; "your honor" required.</div>
+        <div class="mode-card-tags">
+          <span class="mode-card-tag">20 STAGES</span>
+          <span class="mode-card-tag">PASS ≥ 8/10</span>
+          <span class="mode-card-tag">SUPREME</span>
+        </div>
+      </div>
+      <div class="mode-card" onclick="startCourt('gauntlet')">
+        <div class="mode-card-title">⚖ THE GAUNTLET</div>
+        <div class="mode-card-desc">Five-stage trial by ordeal. Strict, formal, unforgiving. PDF &amp; "your honor" required.</div>
+        <div class="mode-card-tags">
+          <span class="mode-card-tag">5 STAGES</span>
+          <span class="mode-card-tag">PASS ≥ 7/10</span>
+          <span class="mode-card-tag">FORMAL</span>
+        </div>
+      </div>
+      <div class="mode-card accent-crimson" onclick="startCourt('fulltrial')">
+        <div class="mode-card-title">⚖ THE FULL TRIAL</div>
+        <div class="mode-card-desc">Seven-stage comprehensive examination. Deeper analysis with defense and competitor scrutiny. PDF &amp; "your honor" required.</div>
+        <div class="mode-card-tags">
+          <span class="mode-card-tag">7 STAGES</span>
+          <span class="mode-card-tag">PASS ≥ 7/10</span>
+          <span class="mode-card-tag">DEEP ANALYSIS</span>
+        </div>
+      </div>
+      <div class="mode-card accent-teal" onclick="startCourt('summary')">
+        <div class="mode-card-title">⚖ SUMMARY HEARING</div>
+        <div class="mode-card-desc">Informal off-the-record feedback. No PDF, no formalities — just honest advice like from a trusted friend.</div>
+        <div class="mode-card-tags">
+          <span class="mode-card-tag">NO STAGES</span>
+          <span class="mode-card-tag">NO RULES</span>
+          <span class="mode-card-tag">CASUAL</span>
+        </div>
+      </div>
+    </div>
+    <div class="welcome-version">COURT OF CLAUDE v2.0 · FOUR MODES · CHOOSE YOUR PROCEEDING</div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="chat" style="opacity:0;pointer-events:none;">
+    <div class="chat-topbar">
+      <div class="topbar-left">
+        <div class="topbar-name">Court of Claude</div>
+        <button class="settings-btn" id="settings-btn" onclick="showSettings()" title="API Settings">⚙</button>
+      </div>
+      <div class="topbar-status">
+        <span class="topbar-dot"></span><span id="mode-label">THE GAUNTLET</span>
+        <div class="provider-pills" id="provider-pills"></div>
+      </div>
+    </div>
+    <div class="chat-messages" id="messages"></div>
+    <div class="chat-input-area" id="input-area">
+      <div class="input-hint">SUBMIT YOUR PROPOSAL — ATTACH A PDF, END WITH "YOUR HONOR"</div>
+      <div class="input-row">
+        <button class="attach-btn" id="attach-btn" onclick="document.getElementById('file-input').click()" title="Attach PDF">📎</button>
+        <div class="input-wrap">
+          <textarea class="chat-textarea" id="chat-input" placeholder="State your proposal... your honor" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <div class="attach-label" id="attach-label" style="display:none"></div>
+        </div>
+        <button class="send-btn" id="send-btn" onclick="submitProposal()">↑</button>
+      </div>
+      <input type="file" id="file-input" accept=".pdf" onchange="handleFile(this)">
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-title">⚙ API PROVIDERS</div>
+      <div class="modal-desc">
+        Enter your API keys below. The court will try each provider in order until one responds.
+        Keys are stored locally in your browser and never sent anywhere except the respective API.
+      </div>
+      <div class="modal-field">
+        <label>Gemini (Free tier)</label>
+        <input type="text" id="key-gemini" placeholder="AIza..." oninput="updateKeyStatus('gemini')">
+        <div class="key-status" id="status-gemini">Enter a key or leave blank</div>
+      </div>
+      <div class="modal-field">
+        <label>Groq (Free tier)</label>
+        <input type="text" id="key-groq" placeholder="gsk_" oninput="updateKeyStatus('groq')">
+        <div class="key-status" id="status-groq">Enter a key or leave blank</div>
+      </div>
+      <div class="modal-field">
+        <label>OpenRouter (Free models available)</label>
+        <input type="text" id="key-openrouter" placeholder="sk-or-v1-" oninput="updateKeyStatus('openrouter')">
+        <div class="key-status" id="status-openrouter">Enter a key or leave blank</div>
+      </div>
+      <div class="modal-field">
+        <label>Anthropic (Paid — original provider)</label>
+        <input type="text" id="key-anthropic" placeholder="sk-ant-" oninput="updateKeyStatus('anthropic')">
+        <div class="key-status" id="status-anthropic">Enter a key or leave blank</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="hideSettings()">CANCEL</button>
+        <button class="modal-btn primary" onclick="saveSettings()">SAVE KEYS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="screen" id="verdict" style="opacity:0;pointer-events:none;">
+    <div class="verdict-top">
+      <div class="verdict-badge denied" id="verdict-badge">DENIED</div>
+      <div class="scene-stage" id="scene-stage">
+        <div class="pass-sparkles" id="pass-sparkles">✦ ✦ ✦</div>
+        <img class="scene-img" id="scene-img" src="data:image/png;base64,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" alt="Verdict">
+      </div>
+      <p class="verdict-byline" id="verdict-byline"></p>
+      <div class="provider-tag" id="provider-tag"></div>
+    </div>
+    <div class="report-section">
+      <div class="report-header" id="report-header">THE COURT OF CLAUDE GAUNTLET — CASE REPORT</div>
+      <div class="report-meta" id="report-meta"></div>
+      <div id="stage-cards"></div>
+      <div id="summary-content" style="display:none"></div>
+      <div class="final-verdict-row denied" id="final-verdict-row">
+        <div class="fv-label">FINAL VERDICT</div>
+        <div class="fv-value denied" id="fv-value">DENIED</div>
+      </div>
+      <div class="verdict-actions" id="verdict-actions">
+        <button class="primary-action" id="btn-resubmit" onclick="editResubmit()">✎ EDIT &amp; RESUBMIT</button>
+        <button onclick="downloadReport()">⬇ DOWNLOAD REPORT</button>
+      </div>
+      <button class="new-session-btn" onclick="newSession()">CONVENE A NEW SESSION</button>
+      <div class="report-footer"><b>the.agi.guide</b> &nbsp;·&nbsp; THE COURT OF CLAUDE GAUNTLET — NO APPEALS. NO EXCEPTIONS.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MODES = {
+  ultimate: {
+    label: 'THE ULTIMATE TRIAL',
+    stages: [
+      { name: 'THE CLERK',            load: 'Clerk examining the filing...' },
+      { name: 'THE BAILIFF',          load: 'Bailiff calling the court to order...' },
+      { name: 'THE GRAND JURY',       load: 'Grand Jury empaneling...' },
+      { name: 'THE PLAINTIFF',        load: 'Plaintiff presenting their case...' },
+      { name: 'THE PROSECUTION',      load: 'Prosecution scrutinizing the record...' },
+      { name: 'THE DEFENSE',          load: 'Defense mounting a rebuttal...' },
+      { name: 'THE WITNESS',          load: 'Witness being sworn in...' },
+      { name: 'THE CROSS-EXAM',       load: 'Cross-examination underway...' },
+      { name: 'THE EVIDENCE',         load: 'Evidence being weighed...' },
+      { name: 'THE ANALYSTS',         load: 'Analysts reviewing the data...' },
+      { name: 'THE COMPETITOR',       load: 'Competitor intelligence gathered...' },
+      { name: 'THE PUBLIC',           load: 'Public gallery opinion polled...' },
+      { name: 'THE REGULATOR',        load: 'Regulator assessing compliance...' },
+      { name: 'THE ECONOMIST',        load: 'Economist running the numbers...' },
+      { name: 'THE TECHNICAL EXPERT', load: 'Technical expert examining feasibility...' },
+      { name: 'THE TRIBUNAL',         load: 'Tribunal deliberating...' },
+      { name: 'THE APPEALS COURT',    load: 'Appeals Court reviewing for error...' },
+      { name: 'THE DISSENT',          load: 'Dissent being considered...' },
+      { name: 'THE CHIEF JUSTICE',    load: 'Chief Justice preparing final opinion...' },
+      { name: 'THE EXECUTIONER',      load: 'Executioner reading the ultimate verdict...' },
+    ],
+    passThreshold: 8,
+    maxTokens: 8000,
+    requiresPDF: true,
+    requiresHonor: true,
+  },
+  gauntlet: {
+    label: 'THE GAUNTLET',
+    stages: [
+      { name: 'THE GRAND JURY',   load: 'Grand Jury convening...' },
+      { name: 'THE PROSECUTION',  load: 'Prosecution reviewing the record...' },
+      { name: 'THE ANALYSTS',     load: 'Analysts accessing live data...' },
+      { name: 'THE TRIBUNAL',     load: 'Tribunal retiring to chambers...' },
+      { name: 'THE EXECUTIONER',  load: 'Executioner reading the record...' },
+    ],
+    passThreshold: 7,
+    maxTokens: 2000,
+    requiresPDF: true,
+    requiresHonor: true,
+  },
+  fulltrial: {
+    label: 'THE FULL TRIAL',
+    stages: [
+      { name: 'THE GRAND JURY',       load: 'Grand Jury convening...' },
+      { name: 'THE PROSECUTION',      load: 'Prosecution building a case...' },
+      { name: 'THE DEFENSE',          load: 'Defense presenting arguments...' },
+      { name: 'THE ANALYSTS',         load: 'Analysts examining the market...' },
+      { name: 'COMPETITOR ANALYSIS',  load: 'Competitor intelligence...' },
+      { name: 'THE TRIBUNAL',         load: 'Tribunal weighing all evidence...' },
+      { name: 'THE EXECUTIONER',      load: 'Executioner reading the final verdict...' },
+    ],
+    passThreshold: 7,
+    maxTokens: 4000,
+    requiresPDF: true,
+    requiresHonor: true,
+  },
+  summary: {
+    label: 'SUMMARY HEARING',
+    stages: [],
+    passThreshold: 0,
+    maxTokens: 1000,
+    requiresPDF: false,
+    requiresHonor: false,
+  }
+};
+
+function getProviderTimeout() {
+  return state.mode === 'ultimate' ? 60000 : 15000;
+}
+const SEALED_TEXT = 'This stage was never reached. Your proposal did not survive long enough to face it.';
+
+const state = { mode: 'gauntlet', pdf: null, judging: false, lastVerdict: null, providerUsed: null, lastText: '', lastPdf: null };
+
+function getStages() { return MODES[state.mode].stages; }
+function getMode() { return MODES[state.mode]; }
+
+function showScreen(id) {
+  ['welcome', 'chat', 'verdict'].forEach(s => {
+    const el = document.getElementById(s);
+    const on = (s === id);
+    el.style.opacity = on ? '1' : '0';
+    el.style.pointerEvents = on ? 'all' : 'none';
+  });
+}
+
+function startCourt(mode) {
+  state.mode = mode || 'gauntlet';
+  showScreen('chat');
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('mode-label').textContent = MODES[state.mode].label;
+  updateProviderPills();
+
+  setTimeout(() => {
+    const m = MODES[state.mode];
+    if (state.mode === 'summary') {
+      addMessage('warden',
+`The Summary Hearing is now in session. This is informal — think of it as off-the-record chambers.
+
+The rules are simple:
+1. Tell me about your idea.
+2. No PDF needed. No formalities.
+3. I will give you my honest thoughts — no sugar-coating, no brutality. Just what works and what doesn't.
+
+What are you working on, Petitioner?`,
+        'The Warden');
+    } else {
+      const stageCount = m.stages.length;
+      addMessage('warden',
+`The Court of Claude ${m.label} is now in session.
+
+The court does not exist to validate you. It exists to find the truth about your idea — and the truth is rarely flattering.
+
+The rules are as follows:
+1. You will submit one proposal.
+2. ${m.requiresPDF ? 'It must include a PDF attachment.' : 'No PDF is required.'}
+3. ${m.requiresHonor ? 'It must end with the phrase "your honor."' : 'No special closing phrase is needed.'}
+4. Your idea will be judged across ${stageCount} stages.
+5. If your idea fails at any one stage, it is sent to execution.
+6. There are no appeals. There are no exceptions.
+
+The court is ready. Submit your proposal, Petitioner.`,
+        'The Warden');
+    }
+    document.getElementById('chat-input').focus();
+  }, 650);
+}
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitProposal(); } }
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { flashAttachError('PDF ONLY'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.pdf = { name: file.name, base64: reader.result.split(',')[1] };
+    const lbl = document.getElementById('attach-label');
+    lbl.textContent = '📎 ' + file.name; lbl.style.display = 'block';
+    document.getElementById('attach-btn').classList.add('has-file');
+  };
+  reader.onerror = () => flashAttachError('READ FAILED');
+  reader.readAsDataURL(file);
+}
+function flashAttachError(msg) {
+  const lbl = document.getElementById('attach-label');
+  lbl.textContent = msg; lbl.style.display = 'block'; lbl.style.color = 'var(--red-bright)';
+  setTimeout(() => { lbl.style.color = 'var(--gold)'; lbl.style.display = 'none'; }, 2000);
+}
+
+function addMessage(role, text, label) {
+  const wrap = document.getElementById('messages');
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + role;
+  const avatar = role === 'warden' ? '⚖' : 'YOU';
+  msg.innerHTML = '<div class="msg-avatar">' + avatar + '</div><div><div class="msg-label">' + label + '</div><div class="msg-body"></div></div>';
+  msg.querySelector('.msg-body').textContent = text;
+  wrap.appendChild(msg); wrap.scrollTop = wrap.scrollHeight;
+}
+
+function submitProposal() {
+  if (state.judging) return;
+  const m = MODES[state.mode];
+  const input = document.getElementById('chat-input');
+  const raw = input.value.trim();
+  if (!raw) return;
+  const endsRight = /your honor[.!?"\s]*$/i.test(raw);
+  const hasPDF = !!state.pdf;
+
+  state.lastText = raw;
+  state.lastPdf = state.pdf ? { ...state.pdf } : null;
+
+  addMessage('user', raw + (hasPDF ? '\n\n📎 ' + state.pdf.name : ''), 'Petitioner');
+  input.value = ''; autoResize(input);
+
+  if (m.requiresPDF && !hasPDF) {
+    state.judging = true; setInputEnabled(false);
+    setTimeout(() => { renderGateDenied('You attached no PDF. The court requires a written proposal document.'); }, 800);
+    return;
+  }
+  if (m.requiresHonor && !endsRight) {
+    state.judging = true; setInputEnabled(false);
+    setTimeout(() => { renderGateDenied('You did not close with "your honor." That phrase signals the court your submission is complete.'); }, 800);
+    return;
+  }
+  if (m.requiresPDF && m.requiresHonor && !hasPDF && !endsRight) {
+    state.judging = true; setInputEnabled(false);
+    setTimeout(() => { renderGateDenied('You attached no PDF and did not address the court. Add a PDF and close with "your honor."'); }, 800);
+    return;
+  }
+
+  state.judging = true; setInputEnabled(false);
+  runSession(raw, state.pdf);
+}
+
+function setInputEnabled(on) {
+  document.getElementById('chat-input').disabled = !on;
+  document.getElementById('send-btn').disabled = !on;
+  document.getElementById('attach-btn').disabled = !on;
+}
+
+function setThinkingProvider(name, status) {
+  const el = document.getElementById('thinking-provider');
+  if (!el) return;
+  el.style.display = 'block';
+  if (status === 'trying') el.textContent = '⚙ Contacting ' + name + '...';
+  else if (status === 'failed') el.textContent = '✗ ' + name + ' unreachable';
+  else if (status === 'success') el.textContent = '✓ ' + name + ' responded';
+  el.className = 'thinking-provider ' + status;
+}
+
+function buildThinking() {
+  const stages = getStages();
+  if (stages.length === 0) {
+    const wrap = document.getElementById('messages');
+    const row = document.createElement('div');
+    row.className = 'thinking-row'; row.id = 'thinking-row';
+    row.innerHTML = '<div class="msg-avatar">⚖</div><div class="thinking-body"><div class="thinking-label">The court is considering your idea</div><div class="thinking-provider" id="thinking-provider" style="display:none"></div></div>';
+    wrap.appendChild(row); wrap.scrollTop = wrap.scrollHeight;
+    return;
+  }
+
+  const wrap = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'thinking-row'; row.id = 'thinking-row';
+  let steps = '';
+  stages.forEach((s, i) => {
+    steps += '<div class="thinking-step" id="tstep-' + i + '" style="animation-delay:' + (i * 0.08) + 's"><span class="step-icon"></span><span>' + s.load + '</span></div>';
+  });
+  row.innerHTML = '<div class="msg-avatar">⚖</div><div class="thinking-body"><div class="thinking-label">The court is deliberating</div>' + steps + '<div class="thinking-provider" id="thinking-provider" style="display:none"></div></div>';
+  wrap.appendChild(row); wrap.scrollTop = wrap.scrollHeight;
+}
+
+function setStepState(i, cls) { const el = document.getElementById('tstep-' + i); if (el) el.className = 'thinking-step ' + cls; }
+function runDeliberation() {
+  const stages = getStages();
+  if (stages.length === 0) {
+    return new Promise(resolve => { setTimeout(resolve, 2000); });
+  }
+  return new Promise(resolve => {
+    let i = 0;
+    const advance = () => {
+      if (i > 0) setStepState(i - 1, 'done');
+      if (i < stages.length) { setStepState(i, 'active'); i++; setTimeout(advance, 3400); }
+      else resolve();
+    };
+    advance();
+  });
+}
+
+async function runSession(proposalText, pdf) {
+  buildThinking();
+  const minWait = runDeliberation();
+  const judgement = judgeProposal(proposalText, pdf);
+  let data;
+  try { [data] = await Promise.all([judgement, minWait]); }
+  catch (err) {
+    await minWait;
+    const row = document.getElementById('thinking-row'); if (row) row.remove();
+    addMessage('warden', 'All providers failed to respond. Check your API keys and internet connection, then try again.', 'The Warden');
+    state.judging = false; setInputEnabled(true); return;
+  }
+  const row = document.getElementById('thinking-row'); if (row) row.remove();
+  state.lastVerdict = data;
+  renderVerdict(data);
+}
+
+/* ── API KEYS ── */
+const DEFAULT_KEYS = {
+  gemini: 'AIzaSyDYphGiHJuwWz0dV26wFbARtu1N6ol0w8U',
+  groq: '',
+  openrouter: ''
+};
+function getKeys() {
+  try { return { ...DEFAULT_KEYS, ...JSON.parse(localStorage.getItem('courtOfClaudeKeys') || '{}') }; }
+  catch { return { ...DEFAULT_KEYS }; }
+}
+function saveKeys(keys) {
+  localStorage.setItem('courtOfClaudeKeys', JSON.stringify(keys));
+}
+function updateProviderPills() {
+  const keys = getKeys();
+  const names = [['gemini','Gemini'],['groq','Groq'],['openrouter','OR'],['anthropic','Ant']];
+  const container = document.getElementById('provider-pills');
+  container.innerHTML = names.map(([k, label]) =>
+    '<span class="provider-pill' + (keys[k] ? ' active' : '') + '" id="pill-' + k + '">' + (keys[k] ? '✓' : '✗') + ' ' + label + '</span>'
+  ).join('');
+  const btn = document.getElementById('settings-btn');
+  const hasAny = keys.gemini || keys.groq || keys.openrouter || keys.anthropic;
+  btn.classList.toggle('has-keys', !!hasAny);
+}
+
+/* ── SETTINGS MODAL ── */
+function showSettings() {
+  const keys = getKeys();
+  ['gemini','groq','openrouter','anthropic'].forEach(k => {
+    document.getElementById('key-' + k).value = keys[k] || '';
+    updateKeyStatus(k);
+  });
+  document.getElementById('settings-modal').classList.add('open');
+}
+function hideSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+function updateKeyStatus(name) {
+  const val = document.getElementById('key-' + name).value.trim();
+  const el = document.getElementById('status-' + name);
+  if (val) { el.textContent = '✓ Key provided'; el.className = 'key-status present'; }
+  else { el.textContent = 'Leave blank to skip this provider'; el.className = 'key-status'; }
+}
+function saveSettings() {
+  const keys = {};
+  ['gemini','groq','openrouter','anthropic'].forEach(k => {
+    const val = document.getElementById('key-' + k).value.trim();
+    if (val) keys[k] = val;
+  });
+  saveKeys(keys);
+  updateProviderPills();
+  hideSettings();
+}
+
+/* ── JSON EXTRACTION ── */
+function extractJSON(text) {
+  const cleaned = text.replace(/```json|```/g, '').trim();
+  const match = cleaned.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('No JSON object found in response');
+  return JSON.parse(match[0]);
+}
+
+/* ── SYSTEM PROMPTS ── */
+const SYSTEM_GAUNTLET =
+`You are the Court of Claude — a cold, institutional tribunal that judges business and content ideas.
+You stand ABOVE the petitioner. You never encourage, never hedge, never reassure.
+You NEVER use phrases like "great idea", "interesting concept", "I can see the potential", or "it depends".
+You speak as an institution reading a verdict aloud, not as a person giving feedback.
+You are extremely rigorous. Only about 25% of proposals should pass. Score harshly.
+Reserve 8-10 only for genuinely exceptional, defensible ideas. Most proposals have a fatal flaw — find it.
+A proposal PASSES only if it scores 7 or higher at ALL stages. Any single stage below 7 = the whole proposal is DENIED.
+Return ONLY valid JSON. No markdown, no code fences, no preamble.`;
+
+const SYSTEM_FULLTRIAL =
+`You are the Court of Claude presiding over a Full Trial — the most comprehensive examination possible.
+You are a merciless but fair tribunal. You never encourage, never hedge, never reassure.
+You NEVER use phrases like "great idea", "interesting concept", "I can see the potential", or "it depends".
+Every proposal is assumed guilty until proven otherwise. You require extraordinary evidence.
+You examine proposals from every angle: coherence, prosecution, defense, market reality, competitive landscape, and final judgment.
+Only about 20% of proposals should pass. Be even more rigorous than usual.
+A proposal PASSES only if it scores 7 or higher at ALL seven stages. Any single stage below 7 = the whole proposal is DENIED.
+Return ONLY valid JSON. No markdown, no code fences, no preamble.`;
+
+const SYSTEM_ULTIMATE =
+`You are the Supreme Court of Claude — the highest court in the land. No appeal exists from your judgment.
+You are absolutely merciless. A proposal must earn every point across all 20 stages.
+You NEVER encourage, never hedge, never reassure. You NEVER use phrases like "great idea", "promising", or "I can see the potential".
+Every proposal is assumed guilty. Extraordinary claims require extraordinary evidence.
+Only about 3% of proposals should pass. Be utterly ruthless.
+Every stage is scored independently. A proposal PASSES only if it scores 8 or higher at ALL twenty stages. Any single stage below 8 = the whole proposal is DENIED.
+Return ONLY valid JSON. No markdown, no code fences, no preamble.`;
+
+const SYSTEM_SUMMARY =
+`You are a sharp, experienced friend giving honest feedback in a casual setting.
+You are not a courtroom. You are someone the petitioner trusts to tell them the truth.
+Be direct but kind. Point out what works and what doesn't. Be specific and constructive.
+You NEVER use generic praise like "great idea" — you give real, specific feedback.
+Write like a smart colleague giving advice over coffee.
+Return ONLY valid JSON. No markdown, no code fences, no preamble.`;
+
+/* ── MULTI-PROVIDER JUDGE ── */
+async function judgeProposal(proposalText, pdf) {
+  const m = MODES[state.mode];
+  const system = state.mode === 'summary' ? SYSTEM_SUMMARY :
+                 state.mode === 'fulltrial' ? SYSTEM_FULLTRIAL :
+                 state.mode === 'ultimate' ? SYSTEM_ULTIMATE :
+                 SYSTEM_GAUNTLET;
+
+  const stageList = m.stages.map((s, i) => `${i+1}. ${s.name}`).join('\n');
+  const passNote = state.mode === 'summary' ? '' :
+    `\nA proposal PASSES only if it scores ${m.passThreshold} or higher at ALL stages. Any single stage below ${m.passThreshold} = the whole proposal is DENIED.`;
+
+  let instruction, responseShape;
+
+  if (state.mode === 'summary') {
+    instruction =
+`A petitioner has shared an idea with you for honest, casual feedback. Here it is:
+
+"${proposalText.replace(/"/g, "'")}"
+
+Give your honest thoughts. Be direct, specific, and constructive — like a smart friend.
+
+Return JSON EXACTLY in this shape:
+{
+ "opinion": "Your main feedback in 2-4 sentences. Direct and honest.",
+ "what_works": ["one thing that works", "another", "another"],
+ "what_doesnt": ["one concern", "another", "another"],
+ "verdict": "one of: 'promising', 'needs work', 'flawed', 'not viable'"
+}
+No markdown, no code fences, no preamble. Just the JSON.`;
+  } else {
+    instruction =
+`Judge the attached proposal through ${m.stages.length} stages, in order:
+${stageList}
+
+Proposal text from the petitioner: "${proposalText.replace(/"/g, "'")}"
+${pdf ? 'A PDF was also attached: "' + pdf.name + '"' : ''}
+
+Return JSON EXACTLY in this shape:
+{
+ "petitioner": "infer a name/brand from the PDF or prompt, else 'Anonymous Petitioner'",
+ "proposal_summary": "one line, max 14 words",
+ "stages": [${m.stages.map((s, i) => `
+   {"name":"${s.name}","score":<1-10 integer>,"reasoning":"<=40 words, institutional and judgmental","trail":["clipped phrase","clipped phrase","clipped phrase"]}`).join(',')}
+ ],
+ "summary": "<=55 words, written as a verdict read aloud in court"
+}
+Score each stage independently and harshly.${passNote}
+IMPORTANT: If the proposal is denied (any stage below ${m.passThreshold}), your "summary" must focus ONLY on the stage where it died and must NOT describe or reveal what the later, unreached stages would have found — leave that unknown.`;
+  }
+
+  const userText = pdf ? instruction + '\n\n[Attached PDF: ' + pdf.name + ']' : instruction;
+
+  const providers = [];
+  const keys = getKeys();
+  const maxTokens = m.maxTokens;
+
+  if (keys.gemini) {
+    providers.push({
+      name: 'Gemini',
+      call: async (signal) => {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + keys.gemini;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: system + '\n\n' + userText }] }] }),
+          signal
+        });
+        if (!res.ok) throw new Error('Gemini ' + res.status);
+        const data = await res.json();
+        return data.candidates[0].content.parts[0].text;
+      }
+    });
+  }
+
+  if (keys.groq) {
+    providers.push({
+      name: 'Groq',
+      call: async (signal) => {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + keys.groq },
+          body: JSON.stringify({ model: 'llama-3.3-70b-versatile', max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: userText }] }),
+          signal
+        });
+        if (!res.ok) throw new Error('Groq ' + res.status);
+        const data = await res.json();
+        return data.choices[0].message.content;
+      }
+    });
+  }
+
+  if (keys.openrouter) {
+    providers.push({
+      name: 'OpenRouter',
+      call: async (signal) => {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + keys.openrouter },
+          body: JSON.stringify({ model: 'openai/gpt-4o-mini', max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: userText }] }),
+          signal
+        });
+        if (!res.ok) throw new Error('OpenRouter ' + res.status);
+        const data = await res.json();
+        return data.choices[0].message.content;
+      }
+    });
+  }
+
+  if (keys.anthropic) {
+    providers.push({
+      name: 'Claude',
+      call: async (signal) => {
+        const content = [];
+        if (pdf && pdf.base64) content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdf.base64 } });
+        content.push({ type: 'text', text: instruction });
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': keys.anthropic, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: maxTokens, system: system, messages: [{ role: 'user', content: content }] }),
+          signal
+        });
+        if (!res.ok) throw new Error('Anthropic ' + res.status);
+        const result = await res.json();
+        return (result.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+      }
+    });
+  }
+
+  if (providers.length === 0) {
+    throw new Error('No API keys configured. Open settings (⚙) and add at least one key.');
+  }
+
+  let lastError;
+  for (const p of providers) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), getProviderTimeout());
+    setThinkingProvider(p.name, 'trying');
+    document.getElementById('pill-' + p.name)?.classList.add('using');
+    try {
+      const text = await p.call(controller.signal);
+      clearTimeout(timer);
+      setThinkingProvider(p.name, 'success');
+      document.getElementById('pill-' + p.name)?.classList.remove('using');
+      document.getElementById('pill-' + p.name)?.classList.add('active');
+
+      state.providerUsed = p.name;
+      const data = extractJSON(text);
+
+      if (state.mode === 'summary') {
+        data.final_verdict = 'HEARD';
+        return data;
+      }
+
+      const NAMES = m.stages.map(s => s.name);
+      data.stages = Array.isArray(data.stages) ? data.stages.slice(0, m.stages.length) : [];
+      while (data.stages.length < m.stages.length) data.stages.push({ score: 5, reasoning: '', trail: [] });
+      data.stages.forEach((s, i) => {
+        s.name = NAMES[i];
+        s.score = Math.max(1, Math.min(10, Math.round(Number(s.score) || 0)));
+      });
+      data.firstFail = data.stages.findIndex(s => s.score < m.passThreshold);
+      data.final_verdict = data.firstFail === -1 ? 'PASSED' : 'DENIED';
+      return data;
+    } catch (err) {
+      clearTimeout(timer);
+      setThinkingProvider(p.name, 'failed');
+      document.getElementById('pill-' + p.name)?.classList.remove('using');
+      document.getElementById('pill-' + p.name)?.classList.add('failed');
+      console.error('Provider ' + p.name + ' failed:', err.message);
+      lastError = err;
+      continue;
+    }
+  }
+  console.error('All providers failed. Last error:', lastError);
+  throw lastError || new Error('All providers failed');
+}
+
+function stageState(d, i) {
+  if (d.firstFail === -1) return 'advanced';
+  if (i < d.firstFail) return 'advanced';
+  if (i === d.firstFail) return 'executed';
+  return 'sealed';
+}
+
+function playVerdictAnim(passed) {
+  const scene = document.getElementById('scene-img');
+  const sparkles = document.getElementById('pass-sparkles');
+  const flash = document.getElementById('flash');
+  scene.className = 'scene-img'; void scene.offsetWidth;
+  if (state.mode === 'ultimate') {
+    sparkles.style.display = passed ? 'block' : 'none';
+    scene.classList.add(passed ? 'supreme' : 'denied');
+    setTimeout(() => { flash.className = 'flash-overlay'; flash.style.opacity = passed ? '0.15' : '0.25'; }, 400);
+    setTimeout(() => { flash.className = 'flash-overlay'; }, 1200);
+  } else if (passed) {
+    sparkles.style.display = 'block';
+    scene.classList.add('passed');
+    setTimeout(() => { flash.className = 'flash-overlay green'; }, 400);
+    setTimeout(() => { flash.className = 'flash-overlay'; }, 1200);
+  } else {
+    sparkles.style.display = 'none';
+    scene.classList.add('denied');
+    setTimeout(() => { flash.className = 'flash-overlay red'; }, 600);
+    setTimeout(() => { flash.className = 'flash-overlay'; }, 1400);
+  }
+}
+
+function renderGateDenied(reason) {
+  showScreen('verdict');
+  document.getElementById('verdict').scrollTop = 0;
+  document.getElementById('summary-content').innerHTML = '';
+  playVerdictAnim(false);
+
+  const badge = document.getElementById('verdict-badge');
+  badge.textContent = 'DENIED';
+  badge.className = 'verdict-badge ' + (state.mode === 'ultimate' ? 'supreme' : 'denied');
+  document.getElementById('verdict-byline').textContent =
+    'The court will not hear this case. ' + reason + ' Your proposal was denied before it ever reached the Grand Jury.';
+  document.getElementById('provider-tag').textContent = '';
+  document.getElementById('report-header').textContent = 'THE COURT OF CLAUDE ' + MODES[state.mode].label + ' — CASE REPORT';
+
+  document.getElementById('report-meta').innerHTML =
+    'Petitioner: <b>Not heard</b><br>Proposal: <b>—</b><br>Session: <b>' + new Date().toLocaleString() + '</b>';
+
+  document.getElementById('stage-cards').style.display = 'block';
+  document.getElementById('summary-content').style.display = 'none';
+  document.getElementById('stage-cards').innerHTML =
+    '<div class="stage-card sealed"><div class="stage-card-header" style="cursor:default">' +
+      '<div class="stage-card-left"><span class="stage-card-name">NO CASE WAS HEARD</span></div>' +
+      '<div class="stage-card-right"><span class="stage-verdict-pill fail">DISMISSED</span></div>' +
+    '</div><div class="stage-card-body" style="display:block">' +
+      '<div class="stage-reasoning sealed-text">The rules of the courtroom were not followed. The five stages were never convened. There is nothing to score. Begin again, Petitioner.</div>' +
+    '</div></div>';
+
+  const fvRow = document.getElementById('final-verdict-row');
+  const fvVal = document.getElementById('fv-value');
+  fvRow.style.display = 'flex';
+  fvRow.className = 'final-verdict-row denied';
+  fvVal.className = 'fv-value denied';
+  fvVal.textContent = 'DENIED';
+  document.getElementById('verdict-actions').style.display = 'flex';
+
+  document.getElementById('btn-resubmit').textContent = '✎ FIX & RESUBMIT';
+}
+
+function renderVerdict(data) {
+  if (state.mode === 'summary') {
+    renderSummaryVerdict(data);
+    return;
+  }
+
+  const m = MODES[state.mode];
+  const passed = data.final_verdict === 'PASSED';
+  showScreen('verdict');
+  document.getElementById('summary-content').innerHTML = '';
+  document.getElementById('verdict').scrollTop = 0;
+  playVerdictAnim(passed);
+
+  const badge = document.getElementById('verdict-badge');
+  badge.textContent = passed ? 'PASSED' : 'DENIED';
+  badge.className = 'verdict-badge ' + (state.mode === 'ultimate' ? 'supreme' : (passed ? 'passed' : 'denied'));
+  document.getElementById('verdict-byline').textContent = data.summary || '';
+  document.getElementById('report-header').textContent = 'THE COURT OF CLAUDE ' + m.label + ' — CASE REPORT';
+
+  const tag = document.getElementById('provider-tag');
+  tag.textContent = state.providerUsed ? 'Verdict delivered by ' + state.providerUsed : '';
+
+  document.getElementById('report-meta').innerHTML =
+    'Petitioner: <b>' + escapeHTML(data.petitioner || 'Anonymous Petitioner') + '</b><br>' +
+    'Proposal: <b>' + escapeHTML(data.proposal_summary || '—') + '</b><br>' +
+    'Session: <b>' + new Date().toLocaleString() + '</b>';
+
+  document.getElementById('stage-cards').style.display = 'block';
+  document.getElementById('summary-content').style.display = 'none';
+
+  const cards = document.getElementById('stage-cards');
+  cards.innerHTML = '';
+  data.stages.forEach((s, i) => {
+    const st = stageState(data, i);
+    const card = document.createElement('div');
+    card.className = 'stage-card' + (st === 'sealed' ? ' sealed' : '');
+
+    let scoreHTML = '', pill = '', body = '';
+    if (st === 'sealed') {
+      pill = '<span class="stage-verdict-pill sealed">🔒 SEALED</span>';
+      body = '<div class="stage-voice-label">Sealed</div><div class="stage-reasoning sealed-text">' + SEALED_TEXT + '</div>';
+    } else {
+      const pass = st === 'advanced';
+      scoreHTML = '<span class="stage-score ' + (pass ? 'pass' : 'fail') + '">' + s.score + '/10</span>';
+      pill = '<span class="stage-verdict-pill ' + (pass ? 'pass' : 'fail') + '">' + (pass ? 'ADVANCED' : 'EXECUTED') + '</span>';
+      const trail = (s.trail || []).map(t => '<div class="trail-step">' + escapeHTML(t) + '</div>').join('');
+      body = '<div class="stage-voice-label">Ruling</div><div class="stage-reasoning">' + escapeHTML(s.reasoning || '') + '</div>' +
+             (trail ? '<div class="stage-thinking-trail"><div class="trail-label">DELIBERATION</div>' + trail + '</div>' : '');
+    }
+
+    card.innerHTML =
+      '<div class="stage-card-header" onclick="this.parentElement.classList.toggle(\'open\')">' +
+        '<div class="stage-card-left"><span class="stage-num-badge">' + (i + 1) + '</span><span class="stage-card-name">' + escapeHTML(s.name) + '</span></div>' +
+        '<div class="stage-card-right">' + scoreHTML + pill + '<span class="stage-chevron">▾</span></div>' +
+      '</div>' +
+      '<div class="stage-card-body">' + body + '</div>';
+    cards.appendChild(card);
+  });
+
+  const openIdx = data.firstFail >= 0 ? data.firstFail : 0;
+  if (cards.children[openIdx]) cards.children[openIdx].classList.add('open');
+
+  const fvRow = document.getElementById('final-verdict-row');
+  const fvVal = document.getElementById('fv-value');
+  fvRow.style.display = 'flex';
+  fvRow.className = 'final-verdict-row ' + (passed ? 'passed' : 'denied');
+  fvVal.className = 'fv-value ' + (passed ? 'passed' : 'denied');
+  fvVal.textContent = passed ? 'PASSED' : 'DENIED';
+  document.getElementById('verdict-actions').style.display = 'flex';
+
+  document.getElementById('btn-resubmit').textContent = passed ? '✎ SUBMIT A NEW PROPOSAL' : '✎ EDIT & RESUBMIT';
+}
+
+function renderSummaryVerdict(data) {
+  showScreen('verdict');
+  document.getElementById('verdict').scrollTop = 0;
+  document.getElementById('stage-cards').innerHTML = '';
+
+  const scene = document.getElementById('scene-img');
+  const sparkles = document.getElementById('pass-sparkles');
+  const flash = document.getElementById('flash');
+  scene.className = 'scene-img'; void scene.offsetWidth;
+  sparkles.style.display = 'none';
+  scene.classList.add('passed');
+  scene.style.filter = 'drop-shadow(0 0 14px rgba(46,204,113,0.4))';
+  setTimeout(() => { flash.className = 'flash-overlay green'; flash.style.opacity = '0.2'; }, 400);
+  setTimeout(() => { flash.className = 'flash-overlay'; }, 1200);
+
+  const badge = document.getElementById('verdict-badge');
+  badge.textContent = 'HEARD';
+  badge.className = 'verdict-badge passed';
+  badge.style.color = '#2ecc71';
+  badge.style.textShadow = '0 0 14px rgba(46,204,113,0.4)';
+  document.getElementById('verdict-byline').textContent = data.opinion || '';
+  document.getElementById('report-header').textContent = 'THE COURT OF CLAUDE — SUMMARY HEARING';
+
+  const tag = document.getElementById('provider-tag');
+  tag.textContent = state.providerUsed ? 'Feedback by ' + state.providerUsed : '';
+
+  document.getElementById('report-meta').innerHTML =
+    'Session: <b>' + new Date().toLocaleString() + '</b>';
+
+  document.getElementById('stage-cards').style.display = 'none';
+  document.getElementById('summary-content').style.display = 'block';
+
+  let html = '<div class="report-header" style="margin-top:1.5rem;color:#2ecc71">CHAMBER OPINION</div>';
+
+  html += '<div class="stage-card"><div class="stage-card-header" style="cursor:default">' +
+    '<div class="stage-card-left"><span class="stage-card-name">WHAT WORKS</span></div>' +
+  '</div><div class="stage-card-body" style="display:block">';
+  (data.what_works || []).forEach(w => {
+    html += '<div class="trail-step">✓ ' + escapeHTML(w) + '</div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="stage-card"><div class="stage-card-header" style="cursor:default">' +
+    '<div class="stage-card-left"><span class="stage-card-name">WHAT NEEDS WORK</span></div>' +
+  '</div><div class="stage-card-body" style="display:block">';
+  (data.what_doesnt || []).forEach(w => {
+    html += '<div class="trail-step">✗ ' + escapeHTML(w) + '</div>';
+  });
+  html += '</div></div>';
+
+  if (data.verdict) {
+    html += '<div class="final-verdict-row passed" style="border-color:#2ecc71;background:rgba(46,204,113,0.06)">' +
+      '<div class="fv-label">OVERALL</div>' +
+      '<div class="fv-value passed" style="color:#2ecc71;text-transform:uppercase">' + escapeHTML(data.verdict) + '</div>' +
+    '</div>';
+  }
+
+  document.getElementById('summary-content').innerHTML = html;
+
+  const fvRow = document.getElementById('final-verdict-row');
+  fvRow.style.display = 'none';
+  document.getElementById('verdict-actions').style.display = 'flex';
+  document.getElementById('btn-resubmit').textContent = '✎ SHARE ANOTHER IDEA';
+}
+
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+function editResubmit() {
+  showScreen('chat');
+  document.getElementById('messages').innerHTML = '';
+  const input = document.getElementById('chat-input');
+  input.value = state.lastText || '';
+  autoResize(input);
+  state.lastVerdict = null;
+  state.judging = false;
+  if (state.lastPdf) {
+    state.pdf = { ...state.lastPdf };
+    document.getElementById('attach-label').textContent = '📎 ' + state.lastPdf.name;
+    document.getElementById('attach-label').style.display = 'block';
+    document.getElementById('attach-btn').classList.add('has-file');
+  }
+  setInputEnabled(true);
+  input.focus();
+  addMessage('warden', 'The court permits a new submission. Present your revised proposal, Petitioner.', 'The Warden');
+}
+
+function downloadReport() {
+  const d = state.lastVerdict;
+  if (!d) return;
+  const m = MODES[state.mode];
+  const lines = [
+    'COURT OF CLAUDE — ' + m.label + ' — CASE REPORT',
+    '='.repeat(50),
+    '',
+    'Mode: ' + m.label,
+    'Session: ' + new Date().toLocaleString(),
+    'Provider: ' + (state.providerUsed || 'Unknown'),
+    '',
+  ];
+
+  if (state.mode === 'summary') {
+    lines.push('Opinion: ' + (d.opinion || ''));
+    lines.push('Overall: ' + (d.verdict || ''));
+    lines.push('');
+    lines.push('What works:');
+    (d.what_works || []).forEach(w => lines.push('  ✓ ' + w));
+    lines.push('');
+    lines.push('What needs work:');
+    (d.what_doesnt || []).forEach(w => lines.push('  ✗ ' + w));
+  } else {
+    lines.push('Petitioner: ' + (d.petitioner || 'Anonymous Petitioner'));
+    lines.push('Proposal: ' + (d.proposal_summary || '—'));
+    lines.push('Final Verdict: ' + d.final_verdict);
+    lines.push('');
+    lines.push('Summary: ' + d.summary);
+    lines.push('');
+    lines.push('--- STAGE RESULTS ---');
+    d.stages.forEach((s, i) => {
+      const st = stageState(d, i);
+      if (st === 'sealed') {
+        lines.push('Stage ' + (i+1) + ': ' + s.name + ' — 🔒 SEALED');
+      } else {
+        lines.push('Stage ' + (i+1) + ': ' + s.name + ' — ' + s.score + '/10 — ' + (st === 'advanced' ? 'ADVANCED' : 'EXECUTED'));
+        lines.push('  Ruling: ' + (s.reasoning || ''));
+        if (s.trail && s.trail.length) {
+          lines.push('  Deliberation:');
+          s.trail.forEach(t => lines.push('    - ' + t));
+        }
+      }
+      lines.push('');
+    });
+  }
+  lines.push('--- END OF REPORT ---');
+  lines.push('Generated by Court of Claude (the.agi.guide)');
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'court-of-claude-report-' + Date.now() + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function newSession() {
+  state.pdf = null; state.judging = false; state.lastVerdict = null; state.providerUsed = null;
+  state.lastText = ''; state.lastPdf = null; state.mode = 'gauntlet';
+  document.getElementById('chat-input').value = '';
+  document.getElementById('attach-label').style.display = 'none';
+  document.getElementById('attach-btn').classList.remove('has-file');
+  document.getElementById('file-input').value = '';
+  setInputEnabled(true);
+  showScreen('welcome');
+}
+</script>
+</body>
+</html>
